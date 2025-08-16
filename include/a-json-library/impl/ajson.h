@@ -267,13 +267,13 @@ static inline int ajsono_insert_compare(const ajsono_t *a,
 
 static inline
 macro_map_find_kv(__ajson_find, char, ajsono_t,
-                  ajsono_compare2);
+                  ajsono_compare2)
 
 static inline macro_map_insert(__ajson_insert, ajsono_t,
-                                  ajsono_insert_compare);
+                                  ajsono_insert_compare)
 
 static inline macro_bsearch_first_kv(__ajson_search, char, ajsono_t *,
-                                  ajsono_compare);
+                                  ajsono_compare)
 
 struct ajson_error_s;
 typedef struct ajson_error_s ajson_error_t;
@@ -371,8 +371,7 @@ static inline void _ajsona_fill(_ajsona_t *arr) {
 
 static inline ajson_t *ajsona_nth(ajson_t *j, int nth) {
   _ajsona_t *arr = (_ajsona_t *)j;
-  if (nth < 0 || nth >= arr->num_entries)
-    return NULL;
+  if (nth < 0 || (uint32_t)nth >= arr->num_entries) return NULL;
   if (!arr->array)
     _ajsona_fill(arr);
   return arr->array[nth]->value;
@@ -380,7 +379,7 @@ static inline ajson_t *ajsona_nth(ajson_t *j, int nth) {
 
 static inline ajsona_t *ajsona_nth_node(ajson_t *j, int nth) {
   _ajsona_t *arr = (_ajsona_t *)j;
-  if (nth < 0 || nth >= arr->num_entries)
+  if (nth < 0 || (uint32_t)nth >= arr->num_entries)
     return NULL;
   if (!arr->array)
     _ajsona_fill(arr);
@@ -389,9 +388,9 @@ static inline ajsona_t *ajsona_nth_node(ajson_t *j, int nth) {
 
 static inline ajson_t *ajsona_scan(ajson_t *j, int nth) {
   _ajsona_t *arr = (_ajsona_t *)j;
-  if (nth < 0 || nth >= arr->num_entries)
+  if (nth < 0 || (uint32_t)nth >= arr->num_entries)
     return NULL;
-  if ((nth << 1) > arr->num_entries) {
+  if ((uint32_t)nth > (arr->num_entries >> 1)) {
     nth = arr->num_entries - nth;
     nth--;
     ajsona_t *n = arr->tail;

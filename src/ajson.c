@@ -754,6 +754,21 @@ static char *_ajson_dump_pretty_to_memory(char *s, ajson_t *a, int depth, int st
   }
 }
 
+char *ajson_stringify(aml_pool_t *pool, ajson_t *a)
+{
+    /* ajson_dump_estimate() already includes the trailing NUL */
+    size_t need = ajson_dump_estimate(a);
+    char *s = (char *)aml_pool_alloc(pool, need);
+    (void)ajson_dump_to_memory(s, a); /* writes the JSON and the final '\0' */
+    return s;
+}
+
+/* Kept for compatibility; just forward to the new API. */
+char *ajson_dump_using_pool(aml_pool_t *pool, ajson_t *a)
+{
+    return ajson_stringify(pool, a);
+}
+
 char *ajson_stringify_pretty(aml_pool_t *pool, ajson_t *a, int indent_step) {
   size_t size = ajson_dump_pretty_estimate(a, indent_step);
   char *s = (char *)aml_pool_alloc(pool, size);
